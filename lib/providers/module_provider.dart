@@ -66,6 +66,12 @@ class ModuleProvider extends ChangeNotifier {
     notifyListeners();
     try {
       modules = await _db.getModules();
+    } catch (e) {
+      // Offline storage may be unavailable (e.g. in widget tests where
+      // platform channels are not registered). Keep the list empty
+      // instead of failing the whole screen.
+      if (kDebugMode) debugPrint('loadFromDB error: $e');
+      modules = [];
     } finally {
       loading = false;
       notifyListeners();
@@ -76,7 +82,7 @@ class ModuleProvider extends ChangeNotifier {
   ///
   /// Uses your provided request shape:
   /// GET http://68.183.228.74/api/modules/{id}/offline
-  /// Headers: Accept, X-Localization, Authorization: Bearer <token>
+  /// Headers: `Accept`, `X-Localization`, `Authorization: Bearer <token>`
   ///
   /// If backend returns { "data": {...} } it's handled.
   /// If it returns the module object directly, it's also handled.

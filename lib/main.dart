@@ -1,30 +1,161 @@
 import 'dart:io';
-import 'package:flutter/material.dart';
-// import 'package:offline_test/models/module_offline_model.dart';
-// import 'package:offline_test/providers/module_provider.dart';
+
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:video1/models/module_offline_model.dart';
 import 'package:video1/providers/module_provider.dart';
 import 'package:video_player/video_player.dart';
 
 void main() {
-  runApp(
-    ChangeNotifierProvider(
-      create: (_) => ModuleProvider()..loadFromDB(),
-      child: const MyApp(),
+  runApp(const MyApp());
+}
+
+/// Luxury design tokens: deep charcoal surfaces, warm ivory text and a
+/// restrained gold accent.
+abstract final class Luxe {
+  static const Color gold = Color(0xFFC9A227);
+  static const Color goldLight = Color(0xFFD4AF37);
+  static const Color goldSoft = Color(0xFFE9CE7A);
+  static const Color background = Color(0xFF0C0C0F);
+  static const Color surface = Color(0xFF16161B);
+  static const Color surfaceRaised = Color(0xFF1E1E25);
+  static const Color ivory = Color(0xFFF5F1E6);
+  static const Color muted = Color(0xFFA2A2AB);
+  static const Color faint = Color(0xFF6E6E78);
+  static const Color goldBorder = Color(0x40C9A227);
+  static const Color goldBorderStrong = Color(0x80C9A227);
+  static const Color darkOnGold = Color(0xFF191505);
+
+  static const LinearGradient cardGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFF1E1E26), Color(0xFF141419)],
+  );
+
+  static const LinearGradient goldGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [goldLight, gold],
+  );
+
+  static BoxDecoration get cardDecoration => BoxDecoration(
+    gradient: cardGradient,
+    borderRadius: BorderRadius.circular(20),
+    border: Border.all(color: goldBorder),
+    boxShadow: const [
+      BoxShadow(
+        color: Color(0x66000000),
+        blurRadius: 18,
+        offset: Offset(0, 8),
+      ),
+    ],
+  );
+}
+
+ThemeData _buildLuxeTheme() {
+  return ThemeData(
+    brightness: Brightness.dark,
+    scaffoldBackgroundColor: Luxe.background,
+    colorScheme: const ColorScheme.dark(
+      primary: Luxe.gold,
+      onPrimary: Luxe.darkOnGold,
+      secondary: Luxe.goldLight,
+      onSecondary: Luxe.darkOnGold,
+      surface: Luxe.surface,
+      onSurface: Luxe.ivory,
+      error: Color(0xFFE57373),
+    ),
+    appBarTheme: const AppBarTheme(
+      backgroundColor: Luxe.background,
+      foregroundColor: Luxe.ivory,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      titleTextStyle: TextStyle(
+        color: Luxe.ivory,
+        fontSize: 22,
+        fontWeight: FontWeight.w600,
+        letterSpacing: 0.4,
+      ),
+    ),
+    textTheme: const TextTheme(
+      titleLarge: TextStyle(
+        color: Luxe.ivory,
+        fontSize: 22,
+        fontWeight: FontWeight.w600,
+        letterSpacing: 0.4,
+      ),
+      titleMedium: TextStyle(
+        color: Luxe.ivory,
+        fontSize: 17,
+        fontWeight: FontWeight.w600,
+        letterSpacing: 0.2,
+      ),
+      bodyMedium: TextStyle(color: Luxe.ivory, fontSize: 14, height: 1.5),
+      bodySmall: TextStyle(color: Luxe.muted, fontSize: 12, height: 1.4),
+      labelSmall: TextStyle(
+        color: Luxe.gold,
+        fontSize: 11,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 1.6,
+      ),
+    ),
+    iconTheme: const IconThemeData(color: Luxe.gold),
+    dividerTheme: const DividerThemeData(
+      color: Color(0x1FFFFFFF),
+      thickness: 1,
+    ),
+    progressIndicatorTheme: const ProgressIndicatorThemeData(
+      color: Luxe.gold,
+    ),
+    floatingActionButtonTheme: const FloatingActionButtonThemeData(
+      backgroundColor: Luxe.gold,
+      foregroundColor: Luxe.darkOnGold,
+      elevation: 6,
+    ),
+    snackBarTheme: const SnackBarThemeData(
+      backgroundColor: Luxe.surfaceRaised,
+      contentTextStyle: TextStyle(color: Luxe.ivory),
+      behavior: SnackBarBehavior.floating,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(12)),
+        side: BorderSide(color: Luxe.goldBorder),
+      ),
+    ),
+    listTileTheme: const ListTileThemeData(
+      iconColor: Luxe.gold,
+      textColor: Luxe.ivory,
     ),
   );
 }
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
+
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Module CRUD + Offline',
-      theme: ThemeData(useMaterial3: true, colorSchemeSeed: Colors.indigo),
-      home: const ModuleScreen(),
+    return ChangeNotifierProvider(
+      create: (_) => ModuleProvider()..loadFromDB(),
+      child: MaterialApp(
+        title: 'Module Library',
+        debugShowCheckedModeBanner: false,
+        theme: _buildLuxeTheme(),
+        themeMode: ThemeMode.dark,
+        home: const ModuleScreen(),
+      ),
     );
+  }
+}
+
+/// Fetches the demo module (id 97) and shows a message if it fails.
+Future<void> _fetchDemoModule(BuildContext context) async {
+  try {
+    await context.read<ModuleProvider>().fetchFromAPI(97);
+  } catch (e) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Could not fetch module: $e')));
+    }
   }
 }
 
@@ -36,41 +167,305 @@ class ModuleScreen extends StatelessWidget {
     final provider = context.watch<ModuleProvider>();
 
     return Scaffold(
-      appBar: AppBar(title: const Text("Module CRUD")),
+      appBar: AppBar(
+        title: const Text('Module Library'),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 20),
+            child: Center(
+              child: Text(
+                '${provider.modules.length} SAVED',
+                style: Theme.of(context).textTheme.labelSmall,
+              ),
+            ),
+          ),
+        ],
+      ),
       body: provider.loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const _LuxeLoading(message: 'Curating your library…')
           : provider.modules.isEmpty
-          ? const Center(child: Text("No modules found"))
-          : ListView.builder(
-              itemCount: provider.modules.length,
-              itemBuilder: (context, index) {
-                final module = provider.modules[index];
-                return ListTile(
-                  title: Text(module.titleEn),
-                  subtitle: Row(
+          ? _EmptyLibrary(onFetch: () => _fetchDemoModule(context))
+          : _ModuleList(modules: provider.modules),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => _fetchDemoModule(context),
+        icon: const Icon(Icons.download_rounded),
+        label: const Text(
+          'Fetch Demo Module',
+          style: TextStyle(fontWeight: FontWeight.w700, letterSpacing: 0.3),
+        ),
+      ),
+    );
+  }
+}
+
+class _LuxeLoading extends StatelessWidget {
+  const _LuxeLoading({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const SizedBox(
+            width: 44,
+            height: 44,
+            child: CircularProgressIndicator(strokeWidth: 2.5),
+          ),
+          const SizedBox(height: 20),
+          Text(
+            message,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: Luxe.muted,
+              letterSpacing: 0.4,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _EmptyLibrary extends StatelessWidget {
+  const _EmptyLibrary({required this.onFetch});
+
+  final VoidCallback onFetch;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 88,
+              height: 88,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: Luxe.goldBorderStrong),
+                gradient: const RadialGradient(
+                  colors: [Color(0x33C9A227), Color(0x00C9A227)],
+                ),
+              ),
+              child: const Icon(
+                Icons.auto_awesome,
+                size: 36,
+                color: Luxe.gold,
+              ),
+            ),
+            const SizedBox(height: 24),
+            const Text(
+              'No modules yet',
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 0.3,
+              ),
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'Fetch the demo module to begin your offline collection.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Luxe.muted, height: 1.5),
+            ),
+            const SizedBox(height: 28),
+            OutlinedButton.icon(
+              onPressed: onFetch,
+              icon: const Icon(Icons.download_rounded, size: 18),
+              label: const Text('Fetch Demo Module'),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: Luxe.gold,
+                side: const BorderSide(color: Luxe.goldBorderStrong),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 22,
+                  vertical: 14,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(30),
+                ),
+                textStyle: const TextStyle(
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.4,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ModuleList extends StatelessWidget {
+  const _ModuleList({required this.modules});
+
+  final List<ModuleOfflineModel> modules;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 4),
+          child: Row(
+            children: [
+              Text(
+                'COLLECTION',
+                style: Theme.of(context).textTheme.labelSmall,
+              ),
+              const SizedBox(width: 12),
+              const Expanded(child: Divider()),
+            ],
+          ),
+        ),
+        Expanded(
+          child: ListView.builder(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+            itemCount: modules.length,
+            itemBuilder: (context, index) =>
+                _ModuleCard(module: modules[index]),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _ModuleCard extends StatelessWidget {
+  const _ModuleCard({required this.module});
+
+  final ModuleOfflineModel module;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 14),
+      decoration: Luxe.cardDecoration,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => ModuleDetailScreen(moduleId: module.id),
+            ),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              children: [
+                Container(
+                  width: 52,
+                  height: 52,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(16),
+                    gradient: Luxe.goldGradient,
+                  ),
+                  child: const Icon(
+                    Icons.play_lesson_rounded,
+                    color: Luxe.darkOnGold,
+                    size: 26,
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text("${module.lessons.length} lessons"),
-                      const SizedBox(width: 10),
-                      Text("${module.quizzes.length} quizzes"),
+                      Text(
+                        module.titleEn,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 0.2,
+                        ),
+                      ),
+                      if (module.titleMm.isNotEmpty) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          module.titleMm,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: Luxe.muted,
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          _CountChip(
+                            icon: Icons.ondemand_video_rounded,
+                            label: '${module.lessons.length} lessons',
+                          ),
+                          const SizedBox(width: 8),
+                          _CountChip(
+                            icon: Icons.quiz_rounded,
+                            label: '${module.quizzes.length} quizzes',
+                          ),
+                        ],
+                      ),
                     ],
                   ),
-                  trailing: IconButton(
-                    icon: const Icon(Icons.delete),
-                    onPressed: () => provider.deleteModule(module.id),
+                ),
+                const SizedBox(width: 4),
+                IconButton(
+                  icon: const Icon(
+                    Icons.delete_outline_rounded,
+                    color: Luxe.muted,
                   ),
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => ModuleDetailScreen(moduleId: module.id),
-                    ),
-                  ),
-                );
-              },
+                  tooltip: 'Delete module',
+                  onPressed: () =>
+                      context.read<ModuleProvider>().deleteModule(module.id),
+                ),
+                const Icon(Icons.chevron_right_rounded, color: Luxe.gold),
+              ],
             ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => context.read<ModuleProvider>().fetchFromAPI(97),
-        icon: const Icon(Icons.download),
-        label: const Text('Fetch Demo Module'),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CountChip extends StatelessWidget {
+  const _CountChip({required this.icon, required this.label});
+
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+      decoration: BoxDecoration(
+        color: const Color(0x14C9A227),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Luxe.goldBorder),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 13, color: Luxe.gold),
+          const SizedBox(width: 5),
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.w600,
+              color: Luxe.goldSoft,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -97,108 +492,254 @@ class ModuleDetailScreen extends StatelessWidget {
     if (module == null || module.id == -1) {
       return Scaffold(
         appBar: AppBar(title: const Text('Module')),
-        body: const Center(child: Text('Not found')),
+        body: const Center(
+          child: Text('Not found', style: TextStyle(color: Luxe.muted)),
+        ),
       );
     }
 
+    final downloadedCount = module.lessons
+        .where((l) => (l.localVideoPath ?? '').isNotEmpty)
+        .length;
+
     return Scaffold(
       appBar: AppBar(title: Text(module.titleEn)),
-      body: ListView.separated(
-        itemCount: module.lessons.length,
-        separatorBuilder: (_, __) => const Divider(height: 1),
-        itemBuilder: (context, i) {
-          final lesson = module.lessons[i];
-          final provider = context.watch<ModuleProvider>();
-
-          final downloading = provider.isDownloading(module.id, lesson.id);
-          final downloaded = provider.isDownloaded(module.id, lesson.id);
-          final pct = (provider.progressFor(module.id, lesson.id) * 100).clamp(
-            0,
-            100,
-          );
-          final pctText = '${pct.toStringAsFixed(0)}%';
-
-          return ListTile(
-            title: Text(lesson.titleEn),
-            subtitle: Column(
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                if (module.titleMm.isNotEmpty)
+                  Text(
+                    module.titleMm,
+                    style: const TextStyle(fontSize: 15, color: Luxe.muted),
+                  ),
+                const SizedBox(height: 6),
                 Text(
-                  downloaded
-                      ? 'Saved: ${lesson.localVideoPath}'
-                      : 'Remote: ${lesson.videoUrl}',
+                  '$downloadedCount of ${module.lessons.length} lessons saved offline',
+                  style: Theme.of(context).textTheme.labelSmall,
                 ),
-                const SizedBox(height: 8),
-                // Percent indicator while downloading
-                if (downloading) ...[
-                  LinearProgressIndicator(
-                    value: pct.isNaN ? null : pct / 100.0,
+              ],
+            ),
+          ),
+          const SizedBox(height: 10),
+          Expanded(
+            child: module.lessons.isEmpty
+                ? const Center(
+                    child: Text(
+                      'No lessons in this module yet.',
+                      style: TextStyle(color: Luxe.muted),
+                    ),
+                  )
+                : ListView.builder(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                    itemCount: module.lessons.length,
+                    itemBuilder: (context, i) => _LessonCard(
+                      module: module,
+                      lesson: module.lessons[i],
+                    ),
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _LessonCard extends StatelessWidget {
+  const _LessonCard({required this.module, required this.lesson});
+
+  final ModuleOfflineModel module;
+  final LessonOfflineModel lesson;
+
+  @override
+  Widget build(BuildContext context) {
+    final provider = context.watch<ModuleProvider>();
+
+    final downloading = provider.isDownloading(module.id, lesson.id);
+    final downloaded = provider.isDownloaded(module.id, lesson.id);
+    final pct = (provider.progressFor(module.id, lesson.id) * 100).clamp(
+      0,
+      100,
+    );
+    final pctText = '${pct.toStringAsFixed(0)}%';
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      decoration: Luxe.cardDecoration,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 46,
+              height: 46,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(14),
+                color: downloaded
+                    ? const Color(0x1FC9A227)
+                    : const Color(0x14FFFFFF),
+                border: Border.all(
+                  color: downloaded
+                      ? Luxe.goldBorderStrong
+                      : const Color(0x22FFFFFF),
+                ),
+              ),
+              child: Icon(
+                downloaded
+                    ? Icons.check_circle_rounded
+                    : Icons.cloud_download_rounded,
+                color: downloaded ? Luxe.gold : Luxe.muted,
+              ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    lesson.titleEn,
+                    style: const TextStyle(
+                      fontSize: 15.5,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Downloading… $pctText',
-                    style: const TextStyle(fontSize: 12),
+                    downloaded ? 'Saved offline' : 'Remote video',
+                    style: const TextStyle(fontSize: 12, color: Luxe.muted),
                   ),
+                  if (downloading) ...[
+                    const SizedBox(height: 10),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(4),
+                      child: LinearProgressIndicator(
+                        value: pct.isNaN ? null : pct / 100.0,
+                        minHeight: 5,
+                        color: Luxe.gold,
+                        backgroundColor: const Color(0x22FFFFFF),
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Downloading… $pctText',
+                      style: const TextStyle(
+                        fontSize: 11.5,
+                        color: Luxe.goldSoft,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
-            leading: Icon(
-              downloaded ? Icons.check_circle : Icons.cloud_download,
-            ),
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
+            const SizedBox(width: 10),
+            Column(
               children: [
-                // Download button disabled if already downloaded or currently downloading
-                IconButton(
+                _RoundActionButton(
+                  icon: Icons.download_rounded,
                   tooltip: downloaded
                       ? 'Already downloaded'
                       : (downloading ? 'Downloading…' : 'Download'),
-                  onPressed: (downloaded || downloading)
-                      ? null
-                      : () async {
-                          final messenger = ScaffoldMessenger.of(context);
-                          try {
-                            await context
-                                .read<ModuleProvider>()
-                                .downloadLessonVideo(
-                                  moduleId: module.id,
-                                  lessonId: lesson.id,
-                                );
-                            messenger.showSnackBar(
-                              const SnackBar(
-                                content: Text('Download complete.'),
-                              ),
-                            );
-                          } catch (e) {
-                            messenger.showSnackBar(
-                              SnackBar(content: Text('Download failed: $e')),
-                            );
-                          }
-                        },
-                  icon: const Icon(Icons.download_for_offline),
+                  filled: false,
+                  enabled: !downloaded && !downloading,
+                  onPressed: () async {
+                    final messenger = ScaffoldMessenger.of(context);
+                    try {
+                      await context
+                          .read<ModuleProvider>()
+                          .downloadLessonVideo(
+                            moduleId: module.id,
+                            lessonId: lesson.id,
+                          );
+                      messenger.showSnackBar(
+                        const SnackBar(content: Text('Download complete.')),
+                      );
+                    } catch (e) {
+                      messenger.showSnackBar(
+                        SnackBar(content: Text('Download failed: $e')),
+                      );
+                    }
+                  },
                 ),
-                // Play button is ENABLED ONLY AFTER download complete
-                IconButton(
+                const SizedBox(height: 8),
+                _RoundActionButton(
+                  icon: Icons.play_arrow_rounded,
                   tooltip: downloaded
                       ? 'Play offline'
                       : 'Download to enable play',
-                  onPressed: downloaded
-                      ? () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => LessonPlayerScreen(
-                              moduleId: module.id,
-                              lessonId: lesson.id,
-                            ),
-                          ),
-                        )
-                      : null,
-                  icon: const Icon(Icons.play_circle_fill),
+                  filled: true,
+                  enabled: downloaded,
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => LessonPlayerScreen(
+                        moduleId: module.id,
+                        lessonId: lesson.id,
+                      ),
+                    ),
+                  ),
                 ),
               ],
             ),
-          );
-        },
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _RoundActionButton extends StatelessWidget {
+  const _RoundActionButton({
+    required this.icon,
+    required this.tooltip,
+    required this.filled,
+    required this.enabled,
+    required this.onPressed,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final bool filled;
+  final bool enabled;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final Color backgroundColor = !enabled
+        ? const Color(0x14FFFFFF)
+        : filled
+        ? Luxe.gold
+        : Colors.transparent;
+    final Color foregroundColor = !enabled
+        ? Luxe.faint
+        : filled
+        ? Luxe.darkOnGold
+        : Luxe.gold;
+
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: backgroundColor,
+        shape: CircleBorder(
+          side: BorderSide(
+            color: filled ? Colors.transparent : Luxe.goldBorderStrong,
+          ),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: enabled ? onPressed : null,
+          customBorder: const CircleBorder(),
+          child: SizedBox(
+            width: 40,
+            height: 40,
+            child: Icon(icon, color: foregroundColor, size: 21),
+          ),
+        ),
       ),
     );
   }
@@ -262,52 +803,115 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final controller = _controller;
     return Scaffold(
       appBar: AppBar(title: const Text('Lesson Player')),
-      body: _controller == null || !_controller!.value.isInitialized
-          ? const Center(child: CircularProgressIndicator())
-          : Padding(
-              padding: const EdgeInsets.all(12),
+      body: controller == null || !controller.value.isInitialized
+          ? const _LuxeLoading(message: 'Preparing your video…')
+          : SingleChildScrollView(
+              padding: const EdgeInsets.all(20),
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  AspectRatio(
-                    aspectRatio: _controller!.value.aspectRatio,
-                    child: Stack(
-                      alignment: Alignment.bottomCenter,
-                      children: [
-                        VideoPlayer(_controller!),
-                        VideoProgressIndicator(
-                          _controller!,
-                          allowScrubbing: true,
-                        ),
-                        Positioned(
-                          right: 8,
-                          bottom: 8,
-                          child: FloatingActionButton.small(
-                            onPressed: () {
-                              setState(() {
-                                final v = _controller!;
-                                v.value.isPlaying ? v.pause() : v.play();
-                              });
-                            },
-                            child: Icon(
-                              _controller!.value.isPlaying
-                                  ? Icons.pause
-                                  : Icons.play_arrow,
-                            ),
-                          ),
+                  Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: Luxe.goldBorderStrong),
+                      boxShadow: const [
+                        BoxShadow(
+                          color: Color(0x66000000),
+                          blurRadius: 24,
+                          offset: Offset(0, 10),
                         ),
                       ],
                     ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(19),
+                      child: AspectRatio(
+                        aspectRatio: controller.value.aspectRatio,
+                        child: Stack(
+                          alignment: Alignment.bottomCenter,
+                          children: [
+                            VideoPlayer(controller),
+                            VideoProgressIndicator(
+                              controller,
+                              allowScrubbing: true,
+                              colors: const VideoProgressColors(
+                                playedColor: Luxe.gold,
+                                bufferedColor: Color(0x55FFFFFF),
+                                backgroundColor: Color(0x33FFFFFF),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
                   ),
-                  const SizedBox(height: 12),
-                  Text(
-                    'Playing offline: ${_localFile?.path}',
-                    style: const TextStyle(fontSize: 12),
+                  const SizedBox(height: 20),
+                  ValueListenableBuilder<VideoPlayerValue>(
+                    valueListenable: controller,
+                    builder: (context, value, child) {
+                      return Row(
+                        children: [
+                          _RoundActionButton(
+                            icon: value.isPlaying
+                                ? Icons.pause_rounded
+                                : Icons.play_arrow_rounded,
+                            tooltip: value.isPlaying ? 'Pause' : 'Play',
+                            filled: true,
+                            enabled: true,
+                            onPressed: () {
+                              setState(() {
+                                value.isPlaying
+                                    ? controller.pause()
+                                    : controller.play();
+                              });
+                            },
+                          ),
+                          const SizedBox(width: 16),
+                          Text(
+                            '${_formatDuration(value.position)}  /  ${_formatDuration(value.duration)}',
+                            style: const TextStyle(
+                              fontSize: 13,
+                              color: Luxe.muted,
+                              fontFeatures: [FontFeature.tabularFigures()],
+                            ),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.offline_pin_rounded,
+                        size: 16,
+                        color: Luxe.gold,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Playing offline: ${_localFile?.path.split('/').last ?? ''}',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: Luxe.muted,
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
             ),
     );
   }
+}
+
+String _formatDuration(Duration duration) {
+  final minutes = duration.inMinutes.remainder(60).toString().padLeft(2, '0');
+  final seconds = duration.inSeconds.remainder(60).toString().padLeft(2, '0');
+  final hours = duration.inHours;
+  return hours > 0 ? '$hours:$minutes:$seconds' : '$minutes:$seconds';
 }
