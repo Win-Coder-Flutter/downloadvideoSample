@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:carousel_slider/carousel_slider.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:video1/models/module_offline_model.dart';
@@ -181,17 +182,249 @@ class ModuleScreen extends StatelessWidget {
           ),
         ],
       ),
-      body: provider.loading
-          ? const _LuxeLoading(message: 'Curating your library…')
-          : provider.modules.isEmpty
-          ? _EmptyLibrary(onFetch: () => _fetchDemoModule(context))
-          : _ModuleList(modules: provider.modules),
+      body: Column(
+        children: [
+          const _FeaturedCarousel(),
+          Expanded(
+            child: provider.loading
+                ? const _LuxeLoading(message: 'Curating your library…')
+                : provider.modules.isEmpty
+                ? _EmptyLibrary(onFetch: () => _fetchDemoModule(context))
+                : _ModuleList(modules: provider.modules),
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _fetchDemoModule(context),
         icon: const Icon(Icons.download_rounded),
         label: const Text(
           'Fetch Demo Module',
           style: TextStyle(fontWeight: FontWeight.w700, letterSpacing: 0.3),
+        ),
+      ),
+    );
+  }
+}
+
+/// Featured-lessons carousel shown at the top of the home screen, above
+/// the module list / empty state. Dummy images come from picsum.photos.
+class _FeaturedCarousel extends StatefulWidget {
+  const _FeaturedCarousel();
+
+  @override
+  State<_FeaturedCarousel> createState() => _FeaturedCarouselState();
+}
+
+class _FeaturedCarouselState extends State<_FeaturedCarousel> {
+  static const List<({String imageUrl, String title, String caption})>
+  _slides = [
+    (
+      imageUrl: 'https://picsum.photos/seed/lesson1/800/400',
+      title: 'Featured Lessons',
+      caption: 'Learn anywhere, anytime',
+    ),
+    (
+      imageUrl: 'https://picsum.photos/seed/lesson2/800/400',
+      title: 'Download & Watch Offline',
+      caption: 'Save lessons for later',
+    ),
+    (
+      imageUrl: 'https://picsum.photos/seed/lesson3/800/400',
+      title: 'Interactive Quizzes',
+      caption: 'Test what you learned',
+    ),
+    (
+      imageUrl: 'https://picsum.photos/seed/lesson4/800/400',
+      title: 'New Modules Weekly',
+      caption: 'Fresh content every week',
+    ),
+    (
+      imageUrl: 'https://picsum.photos/seed/lesson5/800/400',
+      title: 'Learn at Your Pace',
+      caption: 'Your library, your rhythm',
+    ),
+  ];
+
+  int _current = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
+          child: Row(
+            children: [
+              Text(
+                'FEATURED',
+                style: Theme.of(context).textTheme.labelSmall,
+              ),
+              const SizedBox(width: 12),
+              const Expanded(child: Divider()),
+            ],
+          ),
+        ),
+        CarouselSlider(
+          items: _slides
+              .map((slide) => _CarouselSlide(slide: slide))
+              .toList(),
+          options: CarouselOptions(
+            height: 200,
+            autoPlay: true,
+            autoPlayInterval: const Duration(seconds: 4),
+            autoPlayAnimationDuration: const Duration(milliseconds: 800),
+            autoPlayCurve: Curves.fastOutSlowIn,
+            enlargeCenterPage: true,
+            viewportFraction: 0.92,
+            enableInfiniteScroll: true,
+            onPageChanged: (index, _) =>
+                setState(() => _current = index),
+          ),
+        ),
+        const SizedBox(height: 10),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: _slides.asMap().entries.map((entry) {
+            final isActive = _current == entry.key;
+            return AnimatedContainer(
+              duration: const Duration(milliseconds: 300),
+              width: isActive ? 20 : 8,
+              height: 8,
+              margin: const EdgeInsets.symmetric(horizontal: 3),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(4),
+                color: isActive ? Luxe.gold : Luxe.faint,
+              ),
+            );
+          }).toList(),
+        ),
+        const SizedBox(height: 4),
+      ],
+    );
+  }
+}
+
+class _CarouselSlide extends StatelessWidget {
+  const _CarouselSlide({required this.slide});
+
+  final ({String imageUrl, String title, String caption}) slide;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 4),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Luxe.goldBorderStrong),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x66000000),
+            blurRadius: 18,
+            offset: Offset(0, 8),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(19),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Image.network(
+              slide.imageUrl,
+              fit: BoxFit.cover,
+              loadingBuilder: (context, child, loadingProgress) {
+                if (loadingProgress == null) return child;
+                return Container(
+                  decoration: const BoxDecoration(
+                    gradient: Luxe.cardGradient,
+                  ),
+                  child: const Center(
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Luxe.gold,
+                    ),
+                  ),
+                );
+              },
+              errorBuilder: (context, error, stackTrace) => Container(
+                decoration: const BoxDecoration(
+                  gradient: Luxe.cardGradient,
+                ),
+                child: const Center(
+                  child: Icon(
+                    Icons.image_outlined,
+                    size: 40,
+                    color: Luxe.gold,
+                  ),
+                ),
+              ),
+            ),
+            Container(
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0x00000000), Color(0xCC0C0C0F)],
+                ),
+              ),
+            ),
+            Positioned(
+              top: 12,
+              left: 14,
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 5,
+                ),
+                decoration: BoxDecoration(
+                  gradient: Luxe.goldGradient,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: const Text(
+                  'FEATURED',
+                  style: TextStyle(
+                    color: Luxe.darkOnGold,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 1.4,
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              left: 16,
+              right: 16,
+              bottom: 14,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    slide.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Luxe.ivory,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.2,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    slide.caption,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Luxe.goldSoft,
+                      fontSize: 13,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );

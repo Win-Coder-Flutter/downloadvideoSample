@@ -42,6 +42,7 @@ dependencies:
   path: ^1.9.1
   sqflite: ^2.4.6
   material_ui: ^1.13.0
+  carousel_slider: ^5.0.0
 
 dev_dependencies:
   flutter_test:

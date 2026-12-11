@@ -20,4 +20,16 @@ void main() {
     // The luxury app bar title is shown on the module list screen.
     expect(find.text('Module Library'), findsOneWidget);
   });
+
+  testWidgets('Carousel slider shows featured slides on home screen', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const MyApp());
+    await tester.pump();
+
+    // The carousel sits above the empty state, even with no modules.
+    expect(find.text('Featured Lessons'), findsOneWidget);
+    expect(find.text('Learn anywhere, anytime'), findsOneWidget);
+    expect(find.text('No modules yet'), findsOneWidget);
+  });
 }
